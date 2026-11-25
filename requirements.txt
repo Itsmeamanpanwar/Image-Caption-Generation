@@ -1,0 +1,9 @@
+torch
+torchaudio
+transformers
+pillow
+huggingface_hub
+efficientnet_pytorch
+einops
+gradio
+spaces

@@ -1,23 +1,68 @@
 # Virtual environments
+.venv
+.venv*
+.venv/
 venv/
 audio_venv/
+env/
+ENV/
 
-# Python cache
+# Logs
+server.log
+*.log
+
+# Datasets & Checkpoints
+data/dpdd_subset/
+checkpoints/
+
+# Python cache & compiled files
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.so
 
-# macOS
+# macOS & system files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDouble
+.LSOverride
+.nosync
 
-# Generated outputs
-outputs/
+# Large Model Weights (>100MB exceeds GitHub push limits)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.h5
+*.onnx
 
-# Local test data
+# Outputs directory (ignore dynamic user uploads, keep sample demo files)
+outputs/*
+!outputs/sample-*.jpg
+!outputs/car-horn.wav
+!outputs/fifths.wav
+!outputs/echomorph-hpf.wav
+!outputs/echomorph-nohpf.wav
+
+# Local upload data
 data/images/*
+!data/images/.gitkeep
 data/audio/*
+!data/audio/test.wav
+!data/audio/.gitkeep
 
-# Environment files
+# Environment variables & secrets
 .env
+.env.*
 
-# Hugging Face / model cache
+# Hugging Face & local cache
 .cache/
+
+# IDE & editors
+.vscode/
+.idea/
+*.swp
+*.swo

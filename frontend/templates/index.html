@@ -4,9 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Multimodal Caption Generator</title>
-
+    <title>Image Caption Generation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
@@ -14,85 +15,127 @@
 
     <div class="container">
 
-        <!-- HEADER -->
+        <!-- NAVIGATION -->
+        <nav class="nav-tabs-wrapper" aria-label="Modality Switcher">
+            <div class="nav-tabs">
+                <a href="/" class="nav-tab-item active" id="navImageTab">Image Captioning</a>
+                <a href="/audio" class="nav-tab-item" id="navAudioTab">Audio Captioning</a>
+            </div>
+        </nav>
 
-        <header>
-
-            <h1>Multimodal Caption Generator</h1>
-
+        <!-- PAGE HERO -->
+        <div class="page-header">
+            <div class="category-tag">Vision-Language Model • BLIP</div>
+            <h1 class="main-title">Image Caption Generation</h1>
             <p class="subtitle">
-                Generate captions from images and audio using AI
+                Synthesizes 4 distinct, multi-perspective descriptive captions across scene overview, environment, atmosphere, and focal action.
             </p>
-
-        </header>
-
-
-        <!-- UPLOAD SECTIONS -->
-
-        <div class="upload-grid">
-
-            <!-- IMAGE -->
-
-            <div class="upload-box">
-
-                <h2>Image Captioning</h2>
-
-                <input
-                    type="file"
-                    id="imageInput"
-                    accept="image/*"
-                >
-
-                <button onclick="generateCaption()">
-                    Generate Image Caption
-                </button>
-
-            </div>
-
-
-            <!-- AUDIO -->
-
-            <div class="upload-box">
-
-                <h2> Audio Captioning</h2>
-
-                <input
-                    type="file"
-                    id="audioInput"
-                    accept="audio/*"
-                >
-
-                <button onclick="generateAudioCaption()">
-                    Generate Audio Caption
-                </button>
-
-            </div>
-
         </div>
 
+        <!-- UPLOAD SECTION -->
+        <section class="card upload-card">
+            <div class="drop-zone" id="imageDropZone">
+                <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/bmp" class="file-input-hidden">
+                <div class="drop-content">
+                    <div class="drop-icon-wrapper">
+                        <span>↑</span>
+                    </div>
+                    <h3 class="drop-title" id="imageFileName">Drag & drop your image here, or browse</h3>
+                    <p class="drop-hint">Supports JPEG, PNG, WEBP, and BMP</p>
+                </div>
+            </div>
 
-        <!-- IMAGE PREVIEW -->
+            <div class="action-bar">
+                <button type="button" id="generateImgBtn" class="btn btn-primary" onclick="generateCaption()">
+                    <span class="btn-spinner" id="imgSpinner" style="display: none;"></span>
+                    <span id="imgBtnText">Generate 4 Captions</span>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="loadSampleImage()">
+                    <span>Load Sample Image</span>
+                </button>
+                <div id="modelStatusIndicator" class="model-status-pill warming">
+                    <span class="status-dot"></span>
+                    <span id="modelStatusText">Initializing Model...</span>
+                </div>
+            </div>
+        </section>
 
-        <div id="preview"></div>
+        <!-- INPUT IMAGE PREVIEW -->
+        <section id="previewSection" class="preview-section" style="display: none;">
+            <div class="section-title-row">
+                <h2 class="section-title">Uploaded Image</h2>
+                <span id="origDimBadge" class="dim-badge"></span>
+            </div>
+            <div class="preview-image-card">
+                <div class="image-frame">
+                    <img id="originalPreview" src="" alt="Uploaded image preview">
+                </div>
+            </div>
+        </section>
 
+        <!-- 4 DIVERSE CAPTIONS SECTION -->
+        <section id="captionsSection" class="captions-section" style="display: none;">
+            <div class="section-title-row">
+                <div>
+                    <h2 class="section-title">Generated Multi-Perspective Captions</h2>
+                    <p class="section-desc">Four distinct semantic viewpoints synthesized in a single inference pass</p>
+                </div>
+            </div>
 
-        <!-- RESULT -->
+            <div class="captions-grid">
+                <!-- 1. Concise Overview -->
+                <div class="caption-card">
+                    <div class="caption-card-header">
+                        <div class="caption-title-wrap">
+                            <span class="perspective-tag">Overview</span>
+                            <span class="caption-title">Concise Overview</span>
+                        </div>
+                        <button class="copy-action-btn" onclick="copyCaptionText('textConcise', this)">Copy</button>
+                    </div>
+                    <p id="textConcise" class="caption-body">Awaiting input...</p>
+                </div>
 
-        <div id="result">
+                <!-- 2. Detailed Scene & Environment -->
+                <div class="caption-card">
+                    <div class="caption-card-header">
+                        <div class="caption-title-wrap">
+                            <span class="perspective-tag">Environment</span>
+                            <span class="caption-title">Detailed Scene</span>
+                        </div>
+                        <button class="copy-action-btn" onclick="copyCaptionText('textScene', this)">Copy</button>
+                    </div>
+                    <p id="textScene" class="caption-body">Awaiting input...</p>
+                </div>
 
-            <h2>Generated Caption</h2>
+                <!-- 3. Atmospheric & Scenic Narrative -->
+                <div class="caption-card">
+                    <div class="caption-card-header">
+                        <div class="caption-title-wrap">
+                            <span class="perspective-tag">Atmosphere</span>
+                            <span class="caption-title">Atmospheric Setting</span>
+                        </div>
+                        <button class="copy-action-btn" onclick="copyCaptionText('textAtmospheric', this)">Copy</button>
+                    </div>
+                    <p id="textAtmospheric" class="caption-body">Awaiting input...</p>
+                </div>
 
-            <p id="caption">
-                Your caption will appear here...
-            </p>
-
-        </div>
+                <!-- 4. Focal Subject & Action -->
+                <div class="caption-card">
+                    <div class="caption-card-header">
+                        <div class="caption-title-wrap">
+                            <span class="perspective-tag">Action</span>
+                            <span class="caption-title">Focal Subject</span>
+                        </div>
+                        <button class="copy-action-btn" onclick="copyCaptionText('textFocal', this)">Copy</button>
+                    </div>
+                    <p id="textFocal" class="caption-body">Awaiting input...</p>
+                </div>
+            </div>
+        </section>
 
     </div>
 
-
     <script src="{{ url_for('static', filename='script.js') }}"></script>
-
 </body>
 
 </html>

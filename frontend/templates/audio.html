@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Caption Generation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- NAVIGATION -->
+        <nav class="nav-tabs-wrapper" aria-label="Modality Switcher">
+            <div class="nav-tabs">
+                <a href="/" class="nav-tab-item" id="navImageTab">Image Captioning</a>
+                <a href="/audio" class="nav-tab-item active" id="navAudioTab">Audio Captioning</a>
+            </div>
+        </nav>
+
+        <!-- PAGE HERO -->
+        <div class="page-header">
+            <div class="category-tag">Acoustic Model • EfficientNet-B2 + Transformer</div>
+            <h1 class="main-title">Audio Caption Generation</h1>
+            <p class="subtitle">
+                Synthesizes 4 distinct, multi-perspective natural language descriptions from environmental sounds, acoustic signatures, and spectrogram waveforms.
+            </p>
+        </div>
+
+        <!-- UPLOAD SECTION -->
+        <section class="card upload-card">
+            <div class="drop-zone" id="audioDropZone">
+                <input type="file" id="audioInput" accept="audio/*,.wav,.mp3,.ogg,.flac" class="file-input-hidden">
+                <div class="drop-content">
+                    <div class="drop-icon-wrapper">
+                        <span>↑</span>
+                    </div>
+                    <h3 class="drop-title" id="audioFileName">Drag & drop your audio file here, or browse</h3>
+                    <p class="drop-hint">Supports WAV, MP3, OGG, and FLAC</p>
+                </div>
+            </div>
+
+            <!-- AUDIO PLAYER PREVIEW -->
+            <div id="audioPlayerContainer" class="audio-player-box" style="display: none;">
+                <p class="audio-label">Selected Audio Playback</p>
+                <audio id="audioElement" controls class="custom-audio-player"></audio>
+            </div>
+
+            <div class="action-bar">
+                <button type="button" id="generateAudioBtn" class="btn btn-primary" onclick="generateAudioCaption()">
+                    <span class="btn-spinner" id="audioSpinner" style="display: none;"></span>
+                    <span id="audioBtnText">Generate 4 Audio Captions</span>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="loadSampleAudio()">
+                    <span>Load Sample Audio</span>
+                </button>
+                <div id="modelStatusIndicator" class="model-status-pill warming">
+                    <span class="status-dot"></span>
+                    <span id="modelStatusText">Initializing Model...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4 DIVERSE CAPTIONS SECTION -->
+        <section id="audioCaptionsSection" class="captions-section" style="display: none;">
+            <div class="section-title-row">
+                <div>
+                    <h2 class="section-title">Generated Acoustic Captions</h2>
+                    <p class="section-desc">Four distinct semantic perspectives synthesized across the audio waveform</p>
+                </div>
+            </div>
+
+            <div class="captions-grid">
+                <!-- 1. Acoustic Scene Overview -->
+                <div class="caption-card">
+                    <div class="caption-card-header">
+                        <div class="caption-title-wrap">
+                            <span class="perspective-tag">Scene</span>
+                            <span class="caption-title">Acoustic Scene Overview</span>
+                        </div>
+                        <button class="copy-action-btn" onclick="copyCaptionText('audioTextOverview', this)">Copy</button>
+                    </div>
+                    <p id="audioTextOverview" class="caption-body">Awaiting input...</p>
+                </div>
+
+                <!-- 2. Primary Sound Event -->
+                <div class="caption-card">
+                    <div class="caption-card-header">
+                        <div class="caption-title-wrap">
+                            <span class="perspective-tag">Event</span>
+                            <span class="caption-title">Primary Sound Event</span>
+                        </div>
+                        <button class="copy-action-btn" onclick="copyCaptionText('audioTextEvent', this)">Copy</button>
+                    </div>
+                    <p id="audioTextEvent" class="caption-body">Awaiting input...</p>
+                </div>
+
+                <!-- 3. Ambient & Environmental Context -->
+                <div class="caption-card">
+                    <div class="caption-card-header">
+                        <div class="caption-title-wrap">
+                            <span class="perspective-tag">Ambience</span>
+                            <span class="caption-title">Ambient & Environment</span>
+                        </div>
+                        <button class="copy-action-btn" onclick="copyCaptionText('audioTextAmbience', this)">Copy</button>
+                    </div>
+                    <p id="audioTextAmbience" class="caption-body">Awaiting input...</p>
+                </div>
+
+                <!-- 4. Dynamic Soundscape & Rhythm -->
+                <div class="caption-card">
+                    <div class="caption-card-header">
+                        <div class="caption-title-wrap">
+                            <span class="perspective-tag">Rhythm</span>
+                            <span class="caption-title">Dynamic Soundscape</span>
+                        </div>
+                        <button class="copy-action-btn" onclick="copyCaptionText('audioTextRhythm', this)">Copy</button>
+                    </div>
+                    <p id="audioTextRhythm" class="caption-body">Awaiting input...</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
